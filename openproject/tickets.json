@@ -1,0 +1,22 @@
+[
+  {
+    "type": "Feature",
+    "subject": "Add a health endpoint GET /api/health",
+    "description": "Monitoring needs a cheap health check for the todo API.\n\n**Acceptance criteria**\n- `GET /api/health` returns HTTP 200 with JSON `{\"status\":\"ok\",\"version\":\"<version from package.json>\"}`.\n- The version is read from `package.json`, not hardcoded.\n- Other HTTP methods on `/api/health` return 405.\n- A test in `test/` covers status code and JSON fields.\n- `npm test` passes."
+  },
+  {
+    "type": "Bug",
+    "subject": "Creating a todo with an empty title should fail",
+    "description": "**Problem:** `POST /api/todos` accepts a missing, empty or whitespace-only title and creates a todo without a title.\n\n**Acceptance criteria**\n- A missing, non-string, empty or whitespace-only `title` returns HTTP 400 with `{\"error\":\"...\"}` and an understandable message.\n- Leading and trailing whitespace of a valid title is trimmed.\n- `PATCH /api/todos/:id` applies the same title validation.\n- Tests cover all invalid cases.\n- `npm test` passes."
+  },
+  {
+    "type": "Feature",
+    "subject": "Filter todos by state with ?done=true|false",
+    "description": "The client wants to show open and finished todos separately.\n\n**Acceptance criteria**\n- `GET /api/todos?done=true` returns only finished todos, `?done=false` only open ones.\n- Without the parameter all todos are returned (unchanged behavior).\n- Any other value returns HTTP 400 with `{\"error\":\"...\"}`.\n- Tests cover all three cases.\n- `npm test` passes."
+  },
+  {
+    "type": "Task",
+    "subject": "Document the REST API in the README",
+    "description": "The README only points to `src/app.js`.\n\n**Acceptance criteria**\n- New section \"API\" in `README.md` with a table of all routes (method, path, request body, responses).\n- One `curl` example per route.\n- Error format `{\"error\":\"...\"}` and status codes are documented.\n- No code changes."
+  }
+]

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+<style>.t{font-size:26px;font-weight:700;fill:#000}.r{font-size:17px;font-weight:700;fill:#000}.h{font-size:18px;font-weight:700;fill:#000}.d{font-size:13px;fill:#000}.l{font-size:12px;fill:#000}.n{font-size:13px;fill:#000;font-style:italic}</style></defs>
+<rect width="1400" height="980" fill="#fff"/>
+<text x="60" y="56" class="t">Three paths to the model: where Coder observes and what it secures</text>
+<rect x="60" y="70" width="1300" height="250" rx="16" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="80" y="98" class="r">A  Coder Agents via the web UI (used in this demo)</text>
+<rect x="80" y="120" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="96" y="154" class="h">Browser</text>
+<text x="96" y="180" class="d">Agents page in the dashboard</text>
+<rect x="400" y="120" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="416" y="154" class="h">Control plane (coderd)</text>
+<text x="416" y="180" class="d">Agent loop, AI Gateway</text>
+<rect x="720" y="120" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="736" y="154" class="h">Workspace</text>
+<text x="736" y="180" class="d">Workspace agent runs tools</text>
+<rect x="1040" y="120" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="1056" y="154" class="h">LLM provider</text>
+<text x="1056" y="180" class="d">Model inference</text>
+<text x="80" y="290" class="n">Governance without extra configuration: prompts, tool calls and costs go through the control plane. The workspace needs no model access.</text>
+<path d="M590,120 L590,102 L1155,102 L1155,120" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
+<text x="872" y="96" class="l" text-anchor="middle">Model request via AI Gateway</text>
+<line x1="310" y1="180" x2="400" y2="180" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
+<text x="355" y="164" class="l" text-anchor="middle">Prompt</text>
+<line x1="630" y1="180" x2="720" y2="180" stroke="#000" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="675" y="150" class="l" text-anchor="middle">Tool calls</text>
+<text x="675" y="164" class="l" text-anchor="middle">(tunnel)</text>
+<rect x="60" y="360" width="1300" height="250" rx="16" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="80" y="388" class="r">B  Chat in local VS Code (e.g. Copilot Chat with a custom endpoint)</text>
+<rect x="80" y="410" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="96" y="444" class="h">VS Code (local)</text>
+<text x="96" y="470" class="d">Chat with custom endpoint</text>
+<rect x="400" y="410" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="416" y="444" class="h">Control plane (coderd)</text>
+<text x="416" y="470" class="d">AI Gateway</text>
+<rect x="720" y="410" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="736" y="444" class="h">Workspace</text>
+<text x="736" y="470" class="d">Files via VS Code Remote</text>
+<rect x="1040" y="410" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="1056" y="444" class="h">LLM provider</text>
+<text x="1056" y="470" class="d">Model inference</text>
+<text x="80" y="580" class="n">Only with a custom endpoint pointing at Coder does the chat use the AI Gateway; otherwise it goes straight to the provider, unaudited. Agent Firewall does not apply: the chat runs locally.</text>
+<path d="M590,410 L590,392 L1155,392 L1155,410" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
+<text x="872" y="386" class="l" text-anchor="middle">Model request via AI Gateway</text>
+<line x1="310" y1="455" x2="400" y2="455" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
+<text x="355" y="425" class="l" text-anchor="middle">Chat</text>
+<text x="355" y="439" class="l" text-anchor="middle">(Coder token)</text>
+<path d="M310,505 L370,505 L370,552 L835,552 L835,530" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="602" y="546" class="l" text-anchor="middle">Remote connection via the Coder tunnel</text>
+<rect x="60" y="650" width="1300" height="250" rx="16" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="80" y="678" class="r">C  Terminal agent in the workspace (e.g. Claude Code via coder ssh)</text>
+<rect x="80" y="700" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="96" y="734" class="h">Terminal (local)</text>
+<text x="96" y="760" class="d">coder ssh into the workspace</text>
+<rect x="400" y="700" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="416" y="734" class="h">Control plane (coderd)</text>
+<text x="416" y="760" class="d">AI Gateway, tunnel</text>
+<rect x="720" y="700" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="736" y="734" class="h">Workspace</text>
+<text x="736" y="760" class="d">Agent process</text>
+<rect x="1040" y="700" width="230" height="120" rx="12" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
+<text x="1056" y="734" class="h">LLM provider</text>
+<text x="1056" y="760" class="d">Model inference</text>
+<text x="80" y="870" class="n">The agent's base URL points at the control plane; requests go through the AI Gateway. Agent Firewall allows only the control plane and Git provider, blocking and logging all else.</text>
+<path d="M590,700 L590,682 L1155,682 L1155,700" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
+<text x="872" y="676" class="l" text-anchor="middle">Model request via AI Gateway</text>
+<line x1="310" y1="760" x2="400" y2="760" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
+<text x="355" y="730" class="l" text-anchor="middle">SSH</text>
+<text x="355" y="744" class="l" text-anchor="middle">(tunnel)</text>
+<line x1="630" y1="745" x2="720" y2="745" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
+<text x="675" y="736" class="l" text-anchor="middle">SSH session</text>
+<line x1="720" y1="795" x2="630" y2="795" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
+<text x="675" y="812" class="l" text-anchor="middle">Model request</text>
+<rect x="734" y="772" width="202" height="38" rx="8" fill="#e5e5e5" stroke="#000" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="835.0" y="796" class="l" text-anchor="middle">Agent Firewall around process</text>
+</svg>

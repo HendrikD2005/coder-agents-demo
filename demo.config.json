@@ -1,0 +1,80 @@
+{
+  "stack": {
+    "name": "coder-agents-demo",
+    "coderPort": 7080,
+    "openProjectPort": 8080,
+    "networkSubnet": "172.28.250.0/24",
+    "workspaceImage": "coder-agents-demo/workspace:latest"
+  },
+  "versions": {
+    "coder": "v2.40.0",
+    "openProject": "18.0.1",
+    "postgres": "17"
+  },
+  "docker": {
+    "host": "",
+    "socketPath": "/var/run/docker.sock",
+    "minMemoryGB": 8
+  },
+  "admin": {
+    "username": "admin",
+    "email": "admin@example.com",
+    "fullName": "Demo Admin"
+  },
+  "github": {
+    "repository": "",
+    "baseBranch": "main",
+    "branchPrefix": "ticket/"
+  },
+  "ai": {
+    "provider": {
+      "name": "anthropic",
+      "type": "anthropic",
+      "displayName": "Anthropic",
+      "baseUrl": "https://api.anthropic.com/"
+    },
+    "model": {
+      "id": "claude-haiku-5-5",
+      "displayName": "Claude Haiku 5.5",
+      "contextLimit": 200000
+    },
+    "responseLanguage": "English"
+  },
+  "coder": {
+    "templateName": "agent-workspace",
+    "templateDisplayName": "Agent Workspace",
+    "telemetry": true,
+    "logJson": false,
+    "chatDebugLogging": true,
+    "agentWorkspaceTtlHours": 1,
+    "chatRetentionDays": 7,
+    "templateDefaultTtl": "2h",
+    "templateActivityBump": "30m",
+    "restrictAgentsToDemoTemplate": true
+  },
+  "openproject": {
+    "language": "en",
+    "project": {
+      "identifier": "coder-demo",
+      "name": "Coder Demo"
+    },
+    "agentUser": {
+      "login": "coder-agent",
+      "firstName": "Coder",
+      "lastName": "Agent",
+      "email": "coder-agent@example.com"
+    },
+    "reviewStatus": "In review",
+    "ticketsFile": "openproject/tickets.json",
+    "mcp": {
+      "modelIntent": false,
+      "toolDenyList": [
+        "create_work_package",
+        "delete_work_package_relation",
+        "create_time_entry",
+        "update_time_entry",
+        "delete_time_entry"
+      ]
+    }
+  }
+}

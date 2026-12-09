@@ -1,0 +1,22 @@
+# Generated local state: secrets, tokens, access details. Never commit.
+.state/
+.env
+.env.*
+
+# Local configuration copies (use -ConfigFile to point the scripts at them)
+*.local.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# Terraform (the template is pushed by the Coder server, not run locally)
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl

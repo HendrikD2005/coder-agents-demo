@@ -1,0 +1,107 @@
+# Coder (control plane + Coder Agents) + OpenProject for the
+# "OpenProject ticket -> Coder Agents -> GitHub pull request" demo.
+#
+# Based on the official Coder compose file:
+#   https://github.com/coder/coder/blob/main/compose.yaml
+#   https://coder.com/docs/install/server/docker
+#
+# Do not run "docker compose up" directly: scripts/Start-Demo.ps1 reads demo.config.json,
+# generates the secrets and passes every value below as a process environment variable.
+# There is intentionally no .env file.
+
+name: ${STACK_NAME:?run scripts/Start-Demo.ps1}
+
+networks:
+  demo:
+    # Fixed name: the Coder template attaches workspace containers to this network so that
+    # the workspace agent reaches Coder at http://coder:7080 and OpenProject at http://openproject
+    name: ${STACK_NAME:?run scripts/Start-Demo.ps1}
+    # Fixed subnet: Coder blocks MCP servers in private IP ranges (SSRF protection) unless the range
+    # is allowed via CODER_MCP_ALLOWED_PRIVATE_CIDRS (see the coder service below)
+    ipam:
+      config:
+        - subnet: ${NETWORK_SUBNET:?run scripts/Start-Demo.ps1}
+
+volumes:
+  coder-db:
+  openproject-pgdata:
+  openproject-assets:
+
+services:
+  database:
+    image: postgres:${POSTGRES_VERSION:?run scripts/Start-Demo.ps1}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: coder
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/Start-Demo.ps1}
+      POSTGRES_DB: coder
+    volumes:
+      - coder-db:/var/lib/postgresql/data
+    networks: [demo]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coder -d coder"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  coder:
+    image: ghcr.io/coder/coder:${CODER_VERSION:?run scripts/Start-Demo.ps1}
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "${CODER_PORT:?run scripts/Start-Demo.ps1}:7080"
+    environment:
+      CODER_PG_CONNECTION_URL: postgresql://coder:${POSTGRES_PASSWORD}@database/coder?sslmode=disable
+      CODER_HTTP_ADDRESS: 0.0.0.0:7080
+      # URL used by the browser; workspace containers use http://coder:7080 (see the template)
+      CODER_ACCESS_URL: http://localhost:${CODER_PORT}
+      # Trial/Premium licenses require telemetry: https://coder.com/docs/admin/setup/telemetry
+      CODER_TELEMETRY_ENABLE: "${CODER_TELEMETRY_ENABLE:-true}"
+      CODER_UPDATE_CHECK: "false"
+      # Coder Agents debug tab (request/response/token usage per step):
+      # https://coder.com/docs/coder-agents/platform-controls/chat-debug-logging
+      CODER_CHAT_DEBUG_LOGGING_ENABLED: "${CODER_CHAT_DEBUG_LOGGING_ENABLED:-true}"
+      CODER_LOG_JSON: "${CODER_LOG_JSON:-false}"
+      # Allow the OpenProject MCP server (http://openproject/mcp) inside the demo network only
+      CODER_MCP_ALLOWED_PRIVATE_CIDRS: ${NETWORK_SUBNET}
+    # Group that owns the Docker socket inside the engine VM (detected by Start-Demo.ps1)
+    group_add:
+      - "${DOCKER_GID:-0}"
+    volumes:
+      - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      - ./coder/templates:/templates:ro
+    networks: [demo]
+
+  # All-in-one image with its own PostgreSQL; MCP server at /mcp
+  openproject:
+    image: openproject/openproject:${OPENPROJECT_VERSION:?run scripts/Start-Demo.ps1}
+    restart: unless-stopped
+    ports:
+      - "${OPENPROJECT_PORT:?run scripts/Start-Demo.ps1}:80"
+    environment:
+      SECRET_KEY_BASE: ${OP_SECRET_KEY_BASE:?run scripts/Start-Demo.ps1}
+      OPENPROJECT_HOST__NAME: localhost:${OPENPROJECT_PORT}
+      # Coder and the workspaces talk to OpenProject inside the Docker network as http://openproject
+      OPENPROJECT_ADDITIONAL__HOST__NAMES: "[openproject]"
+      OPENPROJECT_HTTPS: "false"
+      OPENPROJECT_HSTS: "false"
+      # Must stay "en": seed.rb looks up the English role/type/status names created on first start.
+      # The UI language of the users is set by seed.rb (demo.config.json: openproject.language).
+      OPENPROJECT_DEFAULT__LANGUAGE: en
+      OPENPROJECT_SEED__ADMIN__USER__PASSWORD: ${OP_ADMIN_PASSWORD:?run scripts/Start-Demo.ps1}
+      OPENPROJECT_SEED__ADMIN__USER__PASSWORD__RESET: "false"
+      OPENPROJECT_SEED__ADMIN__USER__NAME: ${OP_ADMIN_NAME:?run scripts/Start-Demo.ps1}
+      OPENPROJECT_SEED__ADMIN__USER__MAIL: ${OP_ADMIN_EMAIL:?run scripts/Start-Demo.ps1}
+    volumes:
+      - openproject-pgdata:/var/openproject/pgdata
+      - openproject-assets:/var/openproject/assets
+      - ./openproject:/seed:ro
+    networks: [demo]
+
+  # Build only (profile "build")
+  workspace-image:
+    build: ./workspace-image
+    image: ${WORKSPACE_IMAGE:?run scripts/Start-Demo.ps1}
+    profiles: ["build"]

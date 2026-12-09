@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# op-ticket - minimal CLI for the OpenProject API v3 (fallback for the agent when MCP is unavailable).
+#
+#   op-ticket show <id>               Show a work package as text (subject, status, description)
+#   op-ticket json <id>               Show a work package as raw JSON
+#   op-ticket comment <id> "<text>"   Add a comment (Markdown) to a work package
+#   op-ticket status <id> "<name>"    Set the status, e.g. "In progress" or "In review"
+#   op-ticket list                    List open work packages of the demo project
+#
+# Requires: OPENPROJECT_URL, OPENPROJECT_API_TOKEN and (for "list") OPENPROJECT_PROJECT.
+set -euo pipefail
+
+: "${OPENPROJECT_URL:?OPENPROJECT_URL is not set}"
+: "${OPENPROJECT_API_TOKEN:?OPENPROJECT_API_TOKEN is not set}"
+API="${OPENPROJECT_URL%/}/api/v3"
+
+api() {
+  local method="$1" path="$2" body="${3:-}"
+  local args=(-sS -f -u "apikey:${OPENPROJECT_API_TOKEN}" -X "$method" -H "Accept: application/hal+json")
+  if [[ -n "$body" ]]; then args+=(-H "Content-Type: application/json" --data "$body"); fi
+  curl "${args[@]}" "${API}${path}"
+}
+
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  show)
+    id="${1:?work package id missing}"
+    api GET "/work_packages/${id}" | jq -r '
+      "Work package OP#\(.id): \(.subject)",
+      "Type: \(._links.type.title)   Status: \(._links.status.title)   Priority: \(._links.priority.title)",
+      "Assignee: \(._links.assignee.title // "-")",
+      "",
+      "Description:",
+      (.description.raw // "(no description)")'
+    ;;
+  json)
+    api GET "/work_packages/${1:?work package id missing}"
+    ;;
+  comment)
+    id="${1:?work package id missing}"; text="${2:?comment text missing}"
+    body="$(jq -n --arg t "$text" '{comment: {raw: $t}}')"
+    api POST "/work_packages/${id}/activities" "$body" | jq -r '"Comment saved (activity \(.id))."'
+    ;;
+  status)
+    id="${1:?work package id missing}"; name="${2:?status name missing}"
+    href="$(api GET "/statuses" | jq -r --arg n "$name" '._embedded.elements[] | select((.name|ascii_downcase) == ($n|ascii_downcase)) | ._links.self.href' | head -n1)"
+    if [[ -z "$href" ]]; then
+      echo "Status '$name' not found. Available:" >&2
+      api GET "/statuses" | jq -r '._embedded.elements[].name' >&2
+      exit 2
+    fi
+    lock="$(api GET "/work_packages/${id}" | jq -r '.lockVersion')"
+    body="$(jq -n --argjson l "$lock" --arg h "$href" '{lockVersion: $l, _links: {status: {href: $h}}}')"
+    api PATCH "/work_packages/${id}" "$body" | jq -r '"Status of OP#\(.id) is now: \(._links.status.title)"'
+    ;;
+  list)
+    : "${OPENPROJECT_PROJECT:?OPENPROJECT_PROJECT is not set}"
+    filters='[{"status":{"operator":"o","values":[]}}]'
+    api GET "/projects/${OPENPROJECT_PROJECT}/work_packages?pageSize=50&filters=$(jq -rn --arg f "$filters" '$f|@uri')" \
+      | jq -r '._embedded.elements[] | "OP#\(.id)\t[\(._links.status.title)]\t\(.subject)"'
+    ;;
+  *) usage ;;
+esac

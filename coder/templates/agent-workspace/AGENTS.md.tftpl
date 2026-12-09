@@ -1,0 +1,38 @@
+# Working instructions for this workspace
+
+You work in the repository `${github_repo}`, cloned to `${repo_dir}` (working directory of the
+workspace agent). Reply and write ticket comments in ${response_language}.
+
+## Project
+
+- Before changing code, read the repository's own `AGENTS.md`, `README.md` and `CONTRIBUTING.md`
+  (if present) for build, test and style conventions. They take precedence over general habits.
+- Available toolchain: Java 21, Maven, Node.js 22, npm, GitHub CLI (`gh`), `jq`, `curl`.
+- Dependency caches are warmed up in the background on workspace start (log: `/tmp/deps-warmup.log`).
+- Run the tests affected by your change before opening a pull request. They must pass.
+
+## Reading the ticket from OpenProject
+
+- Prefer the MCP tools `openproject__search_work_packages` (search by ID or in project
+  `${openproject_project}`) and `openproject__list_work_package_comments`.
+- Fallback without MCP: `op-ticket show <ID>` (REST API, token in `OPENPROJECT_API_TOKEN`).
+- Work only on the ticket you were given. Do not invent additional changes.
+
+## Git workflow (mandatory)
+
+1. Always start from the latest `origin/${base_branch}`:
+   `git fetch origin && git checkout -b ${branch_prefix}<ID>-<short-slug> origin/${base_branch}`.
+2. Never push to `${base_branch}` directly. No force pushes.
+3. Commit message: `OP#<ID>: <what changed>` (imperative mood).
+4. Push: `git push -u origin ${branch_prefix}<ID>-<short-slug>`.
+5. Open the pull request with the GitHub CLI:
+   `gh pr create --base ${base_branch} --head ${branch_prefix}<ID>-<short-slug> --title "OP#<ID>: <title>" --body "<summary, test evidence, ticket link>"`.
+   The ticket link is `${openproject_public_url}/work_packages/<ID>`.
+6. Report back in the OpenProject ticket: a comment with the PR link and a short summary
+   (`openproject__create_work_package_comment` or `op-ticket comment <ID> "<text>"`), then set the
+   status to **${review_status}** (`openproject__update_work_package` or `op-ticket status <ID> "${review_status}"`).
+
+## Do not
+
+- Write secrets (tokens, keys) into files or commits.
+- Modify files outside the repository or install packages system-wide.

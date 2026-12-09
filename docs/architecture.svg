@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000000"/>
+    </marker>
+    <style>
+      .t  { font-size: 26px; font-weight: 700; fill: #000000; }
+      .z  { font-size: 14px; font-weight: 700; fill: #000000; letter-spacing: 1.5px; }
+      .h  { font-size: 20px; font-weight: 700; fill: #000000; }
+      .d  { font-size: 14px; fill: #000000; }
+      .l  { font-size: 13px; fill: #000000; }
+      .f  { font-size: 13px; fill: #000000; font-style: italic; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="900" fill="#ffffff"/>
+  <text x="60" y="56" class="t">From ticket to pull request with Coder</text>
+
+  <!-- Zones -->
+  <rect x="60" y="100" width="880" height="740" rx="16" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="80" y="130" class="z">YOUR OWN INFRASTRUCTURE (ON-PREMISES OR CLOUD)</text>
+  <rect x="1000" y="100" width="340" height="740" rx="16" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="1020" y="130" class="z">EXTERNAL SERVICES</text>
+
+  <!-- Browser -->
+  <rect x="100" y="160" width="300" height="80" rx="12" fill="#f4f4f4" stroke="#000000" stroke-width="2"/>
+  <text x="120" y="192" class="h">Browser</text>
+  <text x="120" y="218" class="d">Dashboard, agent chat, code-server</text>
+
+  <!-- Coder deployment -->
+  <rect x="100" y="290" width="785" height="260" rx="14" fill="#e5e5e5" stroke="#000000" stroke-width="2"/>
+  <text x="120" y="320" class="z">CODER</text>
+
+  <!-- Control plane -->
+  <rect x="130" y="350" width="340" height="170" rx="12" fill="#f4f4f4" stroke="#000000" stroke-width="2"/>
+  <text x="150" y="384" class="h">Control plane (coderd)</text>
+  <text x="150" y="412" class="d">Dashboard and API</text>
+  <text x="150" y="434" class="d">Provisioner: creates workspaces (Terraform)</text>
+  <text x="150" y="456" class="d">Coder Agents agent loop</text>
+  <text x="150" y="478" class="d">AI Gateway, audit log, cost per user</text>
+  <text x="150" y="500" class="d">Model keys, MCP servers and policies</text>
+
+  <!-- Workspace -->
+  <rect x="540" y="350" width="330" height="170" rx="12" fill="#f4f4f4" stroke="#000000" stroke-width="2"/>
+  <text x="560" y="384" class="h">Workspace</text>
+  <text x="560" y="412" class="d">Workspace agent opens the tunnel</text>
+  <text x="560" y="434" class="d">code-server, repository, build tools</text>
+  <text x="560" y="456" class="d">Runs tool calls: read, edit, test</text>
+  <text x="560" y="478" class="d">Ticket tools come from the control plane</text>
+  <text x="560" y="500" class="d">No model keys, no AI software</text>
+
+  <!-- PostgreSQL -->
+  <rect x="130" y="700" width="340" height="80" rx="12" fill="#f4f4f4" stroke="#000000" stroke-width="2"/>
+  <text x="150" y="732" class="h">PostgreSQL</text>
+  <text x="150" y="758" class="d">Dedicated database, used only by coderd</text>
+
+  <!-- OpenProject -->
+  <rect x="540" y="700" width="330" height="80" rx="12" fill="#f4f4f4" stroke="#000000" stroke-width="2"/>
+  <text x="560" y="732" class="h">OpenProject</text>
+  <text x="560" y="758" class="d">Ticket system with MCP server</text>
+
+  <!-- LLM provider -->
+  <rect x="1040" y="350" width="260" height="120" rx="12" fill="#f4f4f4" stroke="#000000" stroke-width="2"/>
+  <text x="1060" y="384" class="h">LLM provider</text>
+  <text x="1060" y="412" class="d">Model inference</text>
+  <text x="1060" y="434" class="d">Never talks to the workspace</text>
+
+  <!-- Git provider -->
+  <rect x="1040" y="700" width="260" height="80" rx="12" fill="#f4f4f4" stroke="#000000" stroke-width="2"/>
+  <text x="1060" y="732" class="h">Git provider (GitHub)</text>
+  <text x="1060" y="758" class="d">Repository, branch, pull request</text>
+
+  <!-- Arrows -->
+  <!-- Browser -> control plane -->
+  <line x1="250" y1="240" x2="250" y2="350" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Control plane <-> PostgreSQL -->
+  <line x1="300" y1="520" x2="300" y2="700" stroke="#000000" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+
+  <!-- Workspace -> control plane (tunnel, opened by the workspace) -->
+  <line x1="540" y1="435" x2="470" y2="435" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+  <text x="505" y="425" class="l" text-anchor="middle">Tunnel</text>
+
+  <!-- Control plane -> LLM provider -->
+  <path d="M470,370 L500,370 L500,265 L1170,265 L1170,350" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+  <text x="835" y="255" class="l" text-anchor="middle">AI Gateway</text>
+
+  <!-- Control plane -> OpenProject (centrally registered MCP server, force_on, tool deny list) -->
+  <path d="M420,520 L420,610 L705,610 L705,700" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+  <text x="562" y="600" class="l" text-anchor="middle">MCP (central, force_on)</text>
+
+  <!-- Workspace -> Git provider -->
+  <path d="M870,470 L985,470 L985,740 L1040,740" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+  <text x="930" y="492" class="l" text-anchor="middle">git push,</text>
+  <text x="930" y="508" class="l" text-anchor="middle">pull request</text>
+
+  <!-- Footnote -->
+  <text x="60" y="876" class="f">In the demo, the control plane, PostgreSQL, workspaces and OpenProject run as Docker containers on a single machine.</text>
+</svg>

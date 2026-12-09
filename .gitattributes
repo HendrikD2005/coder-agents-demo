@@ -1,0 +1,14 @@
+* text=auto
+
+# Files executed inside Linux containers must keep LF line endings
+*.sh            text eol=lf
+*.rb            text eol=lf
+*.tf            text eol=lf
+*.tftpl         text eol=lf
+workspace-image/op-ticket text eol=lf
+workspace-image/Dockerfile text eol=lf
+
+# PowerShell scripts
+*.ps1           text eol=crlf
+
+*.png           binary

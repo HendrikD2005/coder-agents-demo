@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sample-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+        working-directory: sample-app
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PowerShell syntax
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($f in Get-ChildItem scripts -Filter *.ps1) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors) | Out-Null
+            foreach ($e in $errors) { Write-Host "::error file=$($f.FullName),line=$($e.Extent.StartLineNumber)::$($e.Message)"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Configuration is valid JSON
+        run: |
+          jq empty demo.config.json
+          jq empty openproject/tickets.json
+
+      - name: Shell and Ruby syntax
+        run: |
+          bash -n workspace-image/op-ticket
+          ruby -c openproject/seed.rb
+
+      - name: Load settings from demo.config.json
+        run: |
+          jq -r '
+            "STACK_NAME=\(.stack.name)",
+            "CODER_VERSION=\(.versions.coder)",
+            "OPENPROJECT_VERSION=\(.versions.openProject)",
+            "POSTGRES_VERSION=\(.versions.postgres)",
+            "CODER_PORT=\(.stack.coderPort)",
+            "OPENPROJECT_PORT=\(.stack.openProjectPort)",
+            "NETWORK_SUBNET=\(.stack.networkSubnet)",
+            "WORKSPACE_IMAGE=\(.stack.workspaceImage)",
+            "OP_ADMIN_NAME=\(.admin.fullName)",
+            "OP_ADMIN_EMAIL=\(.admin.email)"
+          ' demo.config.json >> "$GITHUB_ENV"
+
+      - name: Docker Compose file
+        env:
+          POSTGRES_PASSWORD: ci
+          OP_SECRET_KEY_BASE: ci
+          OP_ADMIN_PASSWORD: ci
+        run: docker compose config --quiet
+
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform template
+        working-directory: coder/templates/agent-workspace
+        run: |
+          terraform fmt -check -diff
+          terraform init -backend=false
+          terraform validate
