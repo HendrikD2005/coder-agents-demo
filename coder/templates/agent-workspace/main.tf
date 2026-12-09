@@ -135,12 +135,6 @@ resource "coder_agent" "main" {
     # AGENTS.md in the scan root ~/.coder is added to the system prompt of every chat
     mkdir -p "$HOME/.coder"
     echo '${base64encode(local.agents_md)}' | base64 -d > "$HOME/.coder/AGENTS.md"
-
-    if [ -f "$REPO_DIR/pom.xml" ]; then
-      nohup sh -c "cd '$REPO_DIR' && mvn -B -q dependency:go-offline" >/tmp/deps-warmup.log 2>&1 &
-    elif [ -f "$REPO_DIR/package-lock.json" ]; then
-      nohup sh -c "cd '$REPO_DIR' && npm ci --ignore-scripts" >/tmp/deps-warmup.log 2>&1 &
-    fi
   EOT
 
   metadata {

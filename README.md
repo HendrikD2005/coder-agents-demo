@@ -18,7 +18,7 @@ Comment + status "In review" ◀── Workspace (Docker, VS Code) ──▶ bra
 | OpenProject | 18.0.1 (all-in-one image) with its MCP server at `/mcp` |
 | Workspace | Docker template based on [examples/templates/docker](https://github.com/coder/coder/blob/main/examples/templates/docker/main.tf), code-server module 1.6.0 |
 | AI model | configurable; default Anthropic `claude-haiku-5-5`. The key is stored only in the Coder control plane |
-| Target repository | any GitHub repository you control; a small Node.js sample app is included |
+| Target repository | created on your GitHub account from the bundled Node.js sample app (`sample-app/`) |
 
 ## Prerequisites
 
@@ -30,8 +30,7 @@ Comment + status "In review" ◀── Workspace (Docker, VS Code) ──▶ bra
 
 ## Quick start
 
-1. Create the target repository from the bundled sample app (or bring your own and adapt
-   [openproject/tickets.json](openproject/tickets.json)):
+1. Create the target repository from the bundled sample app (no existing repository needed):
 
    ```powershell
    .\scripts\New-SampleRepo.ps1 -Repository <owner>/<name>
@@ -89,9 +88,9 @@ demo.config.json                 all non-secret settings
 docker-compose.yml               Coder + PostgreSQL + OpenProject (+ build profile for the workspace image)
 coder/agents/                    system prompt and plan-mode instructions for Coder Agents
 coder/templates/agent-workspace  Coder template (main.tf, AGENTS.md.tftpl, README)
-workspace-image/                 Dockerfile (Java 21, Maven, Node 22, gh) + op-ticket (OpenProject REST fallback)
+workspace-image/                 Dockerfile (Node 22, gh) + op-ticket (OpenProject REST fallback)
 openproject/                     seed.rb (project, agent user, review status, tickets, API token) + tickets.json
-sample-app/                      dependency-free Node.js todo API used as the default target repository
+sample-app/                      dependency-free Node.js todo API, pushed as the demo target repository
 scripts/                         Start / Reset / Stop / New-SampleRepo (PowerShell 5.1 and 7)
 docs/                            guide, troubleshooting, diagrams
 ```

@@ -19,7 +19,7 @@ Troubleshooting: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
    *"Work on OpenProject ticket #<ID> in project Coder Demo and open a pull request."*
 3. **Coder Agents** (the agent loop in the Coder control plane) reads the ticket through the **OpenProject MCP tools**,
    picks the template **agent-workspace** based on the template description, and provisions a workspace
-   (Docker container with Java 21, Maven, Node 22, GitHub CLI, jq, VS Code in the browser; repository already cloned).
+   (Docker container with Node 22, GitHub CLI, jq, VS Code in the browser; repository already cloned).
 4. The agent changes the code, runs the tests, creates a branch `ticket/<ID>-<slug>`, commits with the prefix `OP#<ID>:`,
    pushes, and opens the pull request against the configured target repository with `gh pr create`.
 5. The agent comments on the ticket (PR link) and sets the status to **In review**.
@@ -77,7 +77,7 @@ reach the control plane at `http://coder:7080`.
 
 ### 2.2 Step 1: Create the target repository
 
-The agent opens pull requests against a GitHub repository you control. The quickest option is the bundled
+The agent opens pull requests against a GitHub repository on your account, created from the bundled
 `sample-app/` (a small zero-dependency Node.js 22 todo REST API, tests via `node --test`):
 
 ```powershell
@@ -86,9 +86,8 @@ The agent opens pull requests against a GitHub repository you control. The quick
 
 This creates the repository with `gh` and pushes `sample-app/` to the branch `main`.
 
-You can also bring your own repository. In that case adjust the demo tickets in `openproject/tickets.json` so they
-match your code; the default tickets target the sample app (health endpoint, reject empty todo titles (bug), filter
-todos by done state, document the API in the README).
+The demo tickets in `openproject/tickets.json` are written for the sample app (health endpoint, reject empty todo
+titles (bug), filter todos by done state, document the API in the README).
 
 ### 2.3 Step 2: Configure `demo.config.json`
 
