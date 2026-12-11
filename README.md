@@ -1,4 +1,4 @@
-# Coder Agents demo: OpenProject ticket → AI agent → GitHub pull request
+# Coder Agents demo for IT-Tage 2026
 
 A local, self-contained demo environment that shows how an AI agent running in the
 **[Coder](https://coder.com) control plane** (Coder Agents) reads an **OpenProject** ticket, implements it
